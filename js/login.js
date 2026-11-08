@@ -1,4 +1,4 @@
-document.getElementById('logoBox').innerHTML = logoSVG() + '<span class="vc-logo-text">Vet<span>core</span></span>';
+
 
 // destinoPorRol() ya viene definida en common.js
 // Si ya hay sesión activa, redirige directo
@@ -13,6 +13,16 @@ const form = document.getElementById('loginForm');
 const errBox = document.getElementById('loginError');
 const btn = document.getElementById('btnLogin');
 const roleBox = document.getElementById('roleBox');
+// Mostrar / ocultar contraseña
+document.getElementById('togglePass').addEventListener('click', () => {
+  const p = document.getElementById('password');
+  p.type = p.type === 'password' ? 'text' : 'password';
+});
+
+// Recordar correo
+const chkRec = document.getElementById('recordar');
+const emailGuardado = localStorage.getItem('vc_email_recordado');
+if (emailGuardado) { document.getElementById('email').value = emailGuardado; chkRec.checked = true; }
 
 // ── Selector de rol (recuerda la última elección) ──
 let rolElegido = localStorage.getItem('vc_rol_login') || '';
@@ -43,7 +53,8 @@ form.addEventListener('submit', async (e) => {
   const password = document.getElementById('password').value;
 
   btn.disabled = true;
-  btn.textContent = 'Ingresando...';
+  btn.querySelector('span').textContent = 'Ingresando...';
+
 
   const data = await api('/api/auth/login', {
     method: 'POST',
@@ -52,7 +63,7 @@ form.addEventListener('submit', async (e) => {
   });
 
   btn.disabled = false;
-  btn.textContent = 'Iniciar sesión';
+  btn.querySelector('span').textContent = 'Ingresar';
 
   if (!data.ok) {
     mostrarError(data.error || 'No se pudo iniciar sesión');
@@ -68,7 +79,8 @@ form.addEventListener('submit', async (e) => {
       return;
     }
   }
-
+if (chkRec.checked) localStorage.setItem('vc_email_recordado', email);
+else localStorage.removeItem('vc_email_recordado');
   setSesion(data.token, data.usuario);
   window.location.href = destinoPorRol(rolReal);
 });

@@ -876,3 +876,31 @@ tbody tr:hover td{background:#FAFCFB;}
 .btn .ico{width:15px;height:15px;vertical-align:-3px;}
 .modal h2.ico-txt .ico{width:20px;height:20px;}
 .prod-foto-ph .ico{width:24px;height:24px;color:var(--ink-soft);}
+
+/* Dashboard propietario */
+.ow-sub{color:var(--ink-soft);font-size:13px;margin:2px 0 18px;}
+.ow-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) 230px;gap:16px;align-items:start;}
+.ow-grid .card{margin-bottom:0;}
+.ow-alertas{grid-column:1 / span 2;}
+.ow-banner{grid-column:3;grid-row:1 / span 2;min-height:360px;border-radius:18px;padding:26px 18px;text-align:center;
+  display:flex;flex-direction:column;align-items:center;justify-content:space-between;
+  background:linear-gradient(180deg,#e3f6f0 0%,#bfe9dd 100%);color:#0b5a44;}
+.ow-banner svg{width:76px;height:76px;stroke:#2bb596;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;}
+.ow-banner b{display:block;font-size:22px;letter-spacing:.02em;}
+.ow-banner small{display:block;font-size:12.5px;margin-top:6px;opacity:.85;}
+.ow-row{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--border);cursor:pointer;}
+.ow-row:last-child{border-bottom:0;}
+.ow-row:hover{background:rgba(15,107,79,.04);}
+.ow-dot{width:10px;height:10px;border-radius:50%;flex:none;}
+.ow-dot.verde{background:#2ea66b;}.ow-dot.naranja{background:#f0a030;}.ow-dot.rojo{background:#c0392b;}.ow-dot.azul{background:#3b82f6;}
+.ow-main{flex:1;min-width:0;}
+.ow-main b{display:block;font-size:13.5px;}
+.ow-main small{color:var(--ink-soft);font-size:12px;}
+.ow-hora{font-weight:700;font-size:13px;width:46px;flex:none;}
+.ow-ic{width:30px;height:30px;border-radius:9px;background:#e1f1ea;display:grid;place-items:center;flex:none;}
+.ow-ic svg{width:16px;height:16px;stroke:var(--primary,#0f6b4f);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+.ow-alert svg{stroke:#e0a100;}
+.ow-vacio{color:var(--ink-soft);font-size:13px;padding:10px 0;}
+.nav-item .ic svg,.search-ic svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;}
+@media (max-width:1100px){.ow-grid{grid-template-columns:1fr 1fr;}.ow-banner{display:none;}}
+@media (max-width:760px){.ow-grid{grid-template-columns:1fr;}.ow-alertas{grid-column:auto;}}

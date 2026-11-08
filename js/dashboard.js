@@ -1,5 +1,15 @@
 const user = requireRole('propietario');
 document.getElementById('logoBox').innerHTML = logoSVG() + '<span class="vc-logo-text">Vet<span>core</span></span>';
+const _svg = p => `<svg class="ico" viewBox="0 0 24 24">${p}</svg>`;
+const ICON_PAW   = _svg('<circle cx="11" cy="4" r="2"/><circle cx="18" cy="8" r="2"/><circle cx="20" cy="16" r="2"/><path d="M9 10a5 5 0 0 1 5 5v3.5a3.5 3.5 0 0 1-6.84 1.045Q6.52 17.48 4.46 16.84A3.5 3.5 0 0 1 5.5 10Z"/>');
+const ICON_BOX   = _svg('<path d="M21 8 12 3 3 8v8l9 5 9-5Z"/><path d="m3 8 9 5 9-5M12 13v8"/>');
+const ICON_ALERT = _svg('<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4M12 17h.01"/>');
+const ICON_CLIP  = _svg('<rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4M12 16h4M8 11h.01M8 16h.01"/>');
+const ICON_USER  = _svg('<circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"/>');
+const ICON_BELL  = _svg('<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>');
+const ICON_CART  = _svg('<circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6"/>');
+const ICON_HOSP  = _svg('<path d="M3 21V7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v14"/><path d="M2 21h20M12 9v6M9 12h6"/>');
+
 
 if (user) {
   document.getElementById('userName').textContent = user.nombre_clinica || user.nombre || 'Mi clínica';
@@ -146,7 +156,7 @@ function renderPacientes() {
   document.getElementById('tbPacientes').innerHTML = _pacientes.length
     ? _pacientes.map(p => `<tr>
         <td>
-          ${p.foto_url ? `<img src="${p.foto_url}" class="avatar-mini">` : `<span class="avatar-mini-placeholder">🐾</span>`}
+          ${p.foto_url ? `<img src="${p.foto_url}" class="avatar-mini">` : `<span class="avatar-mini-placeholder">${ICON_PAW}</span>`}
           <a href="#" onclick="abrirFichaPaciente(${p.id});return false;" style="color:var(--primary-dark);font-weight:700;text-decoration:none;">${p.nombre}</a>
         </td>
         <td>${p.cliente_nombre}</td>
@@ -174,7 +184,7 @@ async function abrirCrearPaciente() {
   document.getElementById('pa_id').value = '';
   ['pa_nombre', 'pa_especie', 'pa_raza', 'pa_fnac', 'pa_peso', 'pa_color', 'pa_microchip', 'pa_alergias', 'pa_observaciones'].forEach(id => document.getElementById(id).value = '');
   document.getElementById('pa_sexo').value = '';
-  document.getElementById('pa_foto_preview_box').innerHTML = '<div class="pac-foto-placeholder">🐾</div>';
+  document.getElementById('pa_foto_preview_box').innerHTML = `<div class="pac-foto-placeholder">${ICON_PAW}</div>`;
   _pacienteFotoFile = null;
   abrirModal('mPaciente');
 }
@@ -196,7 +206,7 @@ async function abrirEditarPaciente(id) {
   document.getElementById('pa_observaciones').value = p.observaciones || '';
   document.getElementById('pa_foto_preview_box').innerHTML = p.foto_url
     ? `<img src="${p.foto_url}" class="pac-foto-preview">`
-    : '<div class="pac-foto-placeholder">🐾</div>';
+    : '<div class="pac-foto-placeholder">${ICON_PAW}</div>';
   _pacienteFotoFile = null;
   abrirModal('mPaciente');
 }
@@ -558,6 +568,7 @@ async function cargarProductos() {
     document.getElementById(id).innerHTML = unicos(k).map(v => `<option value="${v}">`).join('');
   });
   renderProductos();
+  cargarVencimientos();
 }
 function estadoStock(p) {
   if (Number(p.stock) <= 0) return 'agotado';
@@ -595,7 +606,7 @@ function renderProductos() {
             <div class="prod-cell">
               ${p.foto_url
                 ? `<a href="${p.foto_url}" target="_blank" title="Ver foto completa"><img src="${thumb(p.foto_url, 104)}" class="prod-foto" loading="lazy"></a>`
-                : `<span class="prod-foto-ph">📦</span>`}
+                : `<span class="prod-foto-ph">${ICON_BOX}</span>`}
               <span class="prod-nombre">${p.nombre}</span>
             </div>
           </td>
@@ -631,7 +642,7 @@ function abrirCrearProducto() {
   document.getElementById('pr_stock_inicial').value = 0;
   document.getElementById('pr_grp_actual').style.display = 'none';
   document.getElementById('pr_grp_inicial').style.display = '';
-    document.getElementById('pr_foto_preview_box').innerHTML = '<div class="prod-foto-lg-ph">📦</div>';
+   document.getElementById('pr_foto_preview_box').innerHTML = `<div class="prod-foto-lg-ph">${ICON_BOX}</div>`;
   _productoFotoFile = null;
   prTab('editar');
   abrirModal('mProducto');
@@ -661,7 +672,7 @@ function abrirEditarProducto(id) {
   document.getElementById('pr_grp_inicial').style.display = 'none';
     document.getElementById('pr_foto_preview_box').innerHTML = p.foto_url
     ? `<img src="${thumb(p.foto_url, 240)}" class="prod-foto-lg">`
-    : '<div class="prod-foto-lg-ph">📦</div>';
+    :  `<div class="prod-foto-lg-ph">${ICON_BOX}</div>`;
   _productoFotoFile = null;
   prTab('editar');
   abrirModal('mProducto');
@@ -718,7 +729,7 @@ function renderKardexResumen() {
 
   document.getElementById('kx_head').innerHTML = p ? `
     <div class="kx-prod">
-      ${p.foto_url ? `<img src="${thumb(p.foto_url, 104)}" class="prod-foto">` : '<span class="prod-foto-ph">📦</span>'}
+      ${p.foto_url ? `<img src="${thumb(p.foto_url, 104)}" class="prod-foto">` : `<span class="prod-foto-ph">${ICON_BOX}</span>`}
       <div>
         <div class="kx-prod-nombre">${p.nombre}</div>
         <div class="kx-prod-meta">${codigoSis(p)}${p.marca ? ' · ' + p.marca : ''}${p.proveedor ? ' · ' + p.proveedor : ''}${p.linea ? ' · ' + p.linea : ''}</div>
@@ -914,7 +925,10 @@ function sdRender() {
   const carga = _sdTipo === 'carga';
   document.getElementById('sd_items').innerHTML = _sdItems.length
     ? _sdItems.map((it, i) => `<tr>
-        <td>${it.codigo_barras || '—'}</td><td>${it.nombre}</td>
+        <td>${it.codigo_barras || '—'}</td>
+        <td>${it.nombre}${carga ? `<div style="display:flex;gap:6px;margin-top:6px;">
+          <input type="text" placeholder="N.º de lote" value="${_esc(it.lote || '')}" style="width:110px;" oninput="sdSet(${i},'lote',this.value)">
+          <input type="date" title="Vencimiento" value="${it.vencimiento || ''}" oninput="sdSet(${i},'vencimiento',this.value)"></div>` : ''}</td>
         <td>${carga ? `<input type="number" step="0.01" value="${it.precio_compra}" style="width:90px;" oninput="sdSet(${i},'precio_compra',this.value)">` : fmtMoney(it.precio_compra)}</td>
         <td>${carga ? `<input type="number" step="0.01" value="${it.precio_venta}" style="width:90px;" oninput="sdSet(${i},'precio_venta',this.value)">` : fmtMoney(it.precio_venta)}</td>
         <td style="text-align:center;"><input type="number" min="1" value="${it.cantidad}" style="width:70px;" oninput="sdSet(${i},'cantidad',this.value)"></td>
@@ -922,6 +936,17 @@ function sdRender() {
     : '<tr class="empty-row"><td colspan="6" style="text-align:center;">Busca y agrega productos</td></tr>';
   sdTotal();
 }
+
+async function cargarVencimientos() {
+  const d = await api('/api/vencimientos?dias=30', { headers: authHeaders() });
+  const l = d.ok ? d.lotes : [];
+  document.getElementById('tbVenc').innerHTML = l.length ? l.map(x => {
+    const venc = x.dias < 0, cls = venc ? 'b-danger' : x.dias <= 7 ? 'b-accent' : 'b-grey';
+    return `<tr><td>${_esc(x.nombre)}</td><td>${_esc(x.numero_lote) || '—'}</td><td>${fmtFecha(x.vence)}</td><td>${x.cantidad}</td>
+      <td><span class="badge ${cls}">${venc ? 'Vencido hace ' + (-x.dias) + ' d' : x.dias === 0 ? 'Vence hoy' : 'En ' + x.dias + ' d'}</span></td></tr>`;
+  }).join('') : '<tr class="empty-row"><td colspan="5">Sin lotes vencidos ni próximos a vencer</td></tr>';
+}
+
 let _guardandoDoc = false;
 async function sdGuardar() {
   if (_guardandoDoc) return;
@@ -992,7 +1017,7 @@ function renderStockAlmacen() {
             <div class="prod-cell">
               ${foto
                 ? `<a href="${foto}" target="_blank" title="Ver foto completa"><img src="${thumb(foto, 104)}" class="prod-foto" loading="lazy"></a>`
-                : `<span class="prod-foto-ph">📦</span>`}
+                : `<span class="prod-foto-ph">${ICON_BOX}</span>`}
               <span class="prod-nombre">${f.nombre}</span>
             </div>
           </td>
@@ -1159,35 +1184,95 @@ function verComprobante(id) {
 // ══════════════════════════════════════════════════════════════
 // DASHBOARD "INICIO" — resumen rediseñado
 // ══════════════════════════════════════════════════════════════
-async function cargarResumen() {
-  const d = await api('/api/resumen', { headers: authHeaders() });
-  if (!d.ok) return;
+const EST_ESPERA = ['llegada', 'triaje', 'espera', 'llamado'];
+const EST_CURSO  = ['consulta', 'diagnostico', 'tratamiento'];
+const _esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+let _resTimer = null;
 
+async function cargarResumen() {
+  const h = { headers: authHeaders() }, hoy = ymd(new Date());
+  const [citasD, atD, vtD, prD, cjD, ntD, hoD, veD] = await Promise.all([
+    api('/api/citas?hoy=1', h), api('/api/atenciones', h), api('/api/ventas', h),
+    api('/api/productos', h), api(`/api/caja?desde=${hoy}&hasta=${hoy}`, h),
+    api('/api/notificaciones', h), api('/api/hospitalizaciones?estado=activa', h),
+    api('/api/vencimientos?dias=30', h),
+  ]);
+  const L = (d, k) => (d && d.ok ? d[k] || [] : []);
+  const citas = L(citasD, 'citas'), ats = L(atD, 'atenciones'), ventas = L(vtD, 'ventas');
+  const prods = L(prD, 'productos'), notifs = L(ntD, 'notificaciones'), venc = L(veD, 'lotes');
+  const hosp = L(hoD, 'hospitalizaciones').filter(x => x.estado === 'activa');
+
+  const espera = ats.filter(a => EST_ESPERA.includes(a.estado));
+  const curso = ats.filter(a => EST_CURSO.includes(a.estado));
+  const pendPago = ventas.filter(v => ['pendiente', 'parcial'].includes(v.estado_pago));
+  const saldo = pendPago.reduce((a, v) => a + Math.max(0, Number(v.total) - Number(v.pagado || 0)), 0);
+  const sinConf = citas.filter(c => c.estado === 'pendiente');
+  const stock = prods.filter(p => p.activo != 0 && estadoStock(p) !== 'ok');
+  const solic = notifs.filter(n => n.tipo === 'solicitud_producto' && !n.leida);
+  const invAlertas = stock.length + venc.length;
+
+  // Saludo y fecha
   const hora = new Date().getHours();
   const saludo = hora < 12 ? 'Buenos días' : hora < 19 ? 'Buenas tardes' : 'Buenas noches';
-  document.getElementById('greetingTitle').textContent = `${saludo}, ${(user.nombre || user.nombre_clinica || '').split(' ')[0] || ''}`;
+  document.getElementById('greetingTitle').textContent = `${saludo}, ${(user.nombre || user.nombre_clinica || '').split(' ')[0]}`;
+  document.getElementById('dashFecha').textContent = 'Resumen general de tu clínica · Hoy, ' +
+    new Date().toLocaleDateString('es-EC', { day: '2-digit', month: 'long', year: 'numeric' });
 
-  document.getElementById('st-citasHoy').textContent = d.citasHoy;
-  document.getElementById('st-enEspera').textContent = d.enEspera;
-  document.getElementById('st-ventasHoy').textContent = fmtMoney(d.ventasHoy);
-  document.getElementById('st-alertas').textContent = d.alertas;
+  // A. Indicadores
+  const set = (id, v) => document.getElementById(id).textContent = v;
+  set('st-citas', citas.length);
+  set('st-citasSub', `${sinConf.length} pendiente${sinConf.length === 1 ? '' : 's'}`);
+  set('st-curso', curso.length);
+  set('st-cursoSub', `${espera.length} en espera`);
+  set('st-cobrado', fmtMoney(cjD.ok ? cjD.total : 0));
+  set('st-pend', pendPago.length + sinConf.length + solic.length);
+  set('st-pendSub', `${invAlertas} inventario`);
 
-  const citasBox = document.getElementById('inicioProximasCitas');
-  citasBox.innerHTML = (d.proximasCitas || []).length
-    ? d.proximasCitas.map(c => `
-      <div class="inicio-list-item">
-        <span class="inicio-hora">${c.hora ? c.hora.slice(0,5) : '—'}</span>
-        <span style="flex:1;">${c.paciente_nombre || '—'} — ${c.motivo || 'Consulta'}</span>
-        <span class="badge ${estadoBadge[c.estado] || 'b-grey'}">${c.estado}</span>
-      </div>`).join('')
-    : '<p style="color:var(--ink-soft);font-size:13px;">No hay más citas para hoy.</p>';
+  // B. Actividad de la clínica
+  const fila = (sec, dot, titulo, sub, badge) => `<div class="ow-row" onclick="ir('${sec}')">
+    <span class="ow-dot ${dot}"></span>
+    <div class="ow-main"><b>${titulo}</b>${sub ? `<small>${sub}</small>` : ''}</div>${badge || ''}</div>`;
+  const act = [
+    ...curso.map(a => fila('atencion', 'verde', _esc(a.paciente_nombre), _esc(a.veterinario_nombre || 'Sin veterinario'),
+      `<span class="badge b-primary">${estadoAtencionLabel[a.estado]}</span>`)),
+    ...pendPago.slice(0, 4).map(v => fila('ventas', 'naranja', `Venta por cobrar`,
+      `${_esc(v.cliente_nombre || 'Sin cliente')} · ${fmtMoney(Number(v.total) - Number(v.pagado || 0))}`,
+      '<span class="badge b-accent">Pendiente</span>')),
+    ...hosp.slice(0, 3).map(x => fila('historia', 'rojo', `Hospitalizado: ${_esc(x.paciente_nombre)}`, _esc(x.codigo || ''),
+      '<span class="badge b-danger">Hosp.</span>')),
+    ...(stock.length ? [fila('inventario', 'naranja', `Stock bajo: ${_esc(stock[0].nombre)}`,
+      stock.length > 1 ? `y ${stock.length - 1} producto(s) más` : '', '<span class="badge b-accent">Inventario</span>')] : []),
+  ];
+  document.getElementById('inicioActividad').innerHTML = act.length ? act.join('') : '<div class="ow-vacio">Sin actividad que supervisar.</div>';
 
-  let alertHtml = '';
-  if (d.stockBajo > 0) alertHtml += `<div class="alert-item">📦 ${d.stockBajo} producto(s) con stock bajo</div>`;
-  if (d.enEspera > 0) alertHtml += `<div class="alert-item">⏳ ${d.enEspera} paciente(s) en espera</div>`;
-  document.getElementById('inicioAlertas').innerHTML = alertHtml || '<p style="color:var(--ink-soft);font-size:13px;">Sin alertas por ahora.</p>';
+  // C. Próximas citas
+  const prox = citas.filter(c => ['pendiente', 'confirmada'].includes(c.estado))
+    .sort((a, b) => String(a.hora).localeCompare(String(b.hora))).slice(0, 5);
+  document.getElementById('inicioProximasCitas').innerHTML = prox.length
+    ? prox.map(c => `<div class="ow-row" onclick="ir('agenda')">
+        <span class="ow-ic">${ICON_PAW}</span>
+        <span class="ow-hora">${c.hora ? c.hora.slice(0, 5) : '—'}</span>
+        <div class="ow-main"><b>${_esc(c.paciente_nombre) || '—'}</b><small>${_esc(c.motivo) || 'Consulta'}${c.veterinario_nombre ? ' · ' + _esc(c.veterinario_nombre) : ''}</small></div>
+        <span class="badge ${estadoBadge[c.estado] || 'b-grey'}">${c.estado === 'pendiente' ? 'Por confirmar' : 'Confirmada'}</span></div>`).join('')
+    : '<div class="ow-vacio">No hay más citas hoy.</div>';
+
+  // D. Alertas y notificaciones
+  const alerta = (sec, txt) => `<div class="ow-row ow-alert" onclick="ir('${sec}')"><span class="ow-ic">${ICON_ALERT}</span><div class="ow-main"><b>${txt}</b></div></div>`;
+  const al = [];
+  venc.slice(0, 3).forEach(x => al.push(alerta('inventario',
+    `${x.dias < 0 ? 'Producto vencido' : 'Producto próximo a vencer'}: ${_esc(x.nombre)} (${x.dias < 0 ? 'venció' : 'vence'}: ${fmtFecha(x.vence)})`)));
+  if (venc.length > 3) al.push(alerta('inventario', `y ${venc.length - 3} lote(s) más por vencer`));
+  if (stock.length) al.push(alerta('inventario', `${stock.length} producto(s) con stock bajo o agotado`));
+  if (pendPago.length) al.push(alerta('ventas', `${pendPago.length} venta(s) pendientes de pago (${fmtMoney(saldo)})`));
+  if (sinConf.length) al.push(alerta('agenda', `${sinConf.length} cita(s) de hoy sin confirmar`));
+  notifs.filter(n => !n.leida).slice(0, 5).forEach(n => al.push(alerta(RUTA_NOTIF[n.tipo] || 'inicio', `${_esc(n.titulo)}${n.detalle ? ': ' + _esc(n.detalle) : ''}`)));
+  document.getElementById('inicioNotifs').innerHTML = al.length ? al.join('') : '<div class="ow-vacio">Sin alertas por ahora.</div>';
+
+  clearTimeout(_resTimer);
+  _resTimer = setTimeout(() => { if (document.getElementById('sec-inicio').classList.contains('active')) cargarResumen(); }, 30000);
 }
-
+const RUTA_NOTIF = { stock_bajo: 'inventario', solicitud_producto: 'inventario', paciente_espera: 'atencion',
+  paciente_llamado: 'atencion', consulta_finalizada: 'ventas', receta_pendiente: 'ventas', diferencia_caja: 'caja' };
 // ══════════════════════════════════════════════════════════════
 // BÚSQUEDA GLOBAL
 // ══════════════════════════════════════════════════════════════
@@ -1202,11 +1287,11 @@ function buscarGlobal(term) {
     let html = '';
     if (d.pacientes.length) {
       html += '<div class="search-results-group">Pacientes</div>';
-      html += d.pacientes.map(p => `<div class="search-result-item" onclick="cerrarBusqueda();abrirFichaPaciente(${p.id})"><span>🐾 ${p.nombre}</span><span style="color:var(--ink-soft);">${p.cliente_nombre}</span></div>`).join('');
+      html += d.pacientes.map(p => `<div class="search-result-item" onclick="cerrarBusqueda();abrirFichaPaciente(${p.id})"><span class="ico-txt">${ICON_PAW} ${p.nombre}</span><span style="color:var(--ink-soft);">${p.cliente_nombre}</span></div>`).join('');
     }
     if (d.clientes.length) {
       html += '<div class="search-results-group">Clientes</div>';
-      html += d.clientes.map(c => `<div class="search-result-item" onclick="cerrarBusqueda();ir('clientes')"><span>👤 ${c.nombre}</span><span style="color:var(--ink-soft);">${c.telefono || ''}</span></div>`).join('');
+      html += d.clientes.map(c => `<div class="search-result-item" onclick="cerrarBusqueda();ir('clientes')"><span class="ico-txt">${ICON_USER} ${c.nombre}</span><span style="color:var(--ink-soft);">${c.telefono || ''}</span></div>`).join('');
     }
     if (!html) html = '<div class="search-empty">Sin resultados</div>';
     box.innerHTML = html;
@@ -1234,7 +1319,7 @@ async function abrirFichaPaciente(id) {
   document.getElementById('fp_sub').textContent = `${_fpPacienteActivo.especie || ''} ${_fpPacienteActivo.raza ? '· ' + _fpPacienteActivo.raza : ''} — Tutor: ${_fpPacienteActivo.cliente_nombre}`;
   document.getElementById('fp_avatar').innerHTML = _fpPacienteActivo.foto_url
     ? `<img src="${_fpPacienteActivo.foto_url}" style="width:100%;height:100%;object-fit:cover;border-radius:14px;">`
-    : (_fpPacienteActivo.especie?.toLowerCase().includes('gat') ? '🐱' : '🐶');
+    : ICON_PAW;
   cambiarTabFicha('resumen');
   abrirModal('mFichaPaciente');
 }
@@ -1252,8 +1337,8 @@ function renderFichaResumen() {
       <div class="ficha-item"><span class="ficha-label">Color</span><span class="ficha-val">${p.color || '—'}</span></div>
       <div class="ficha-item"><span class="ficha-label">Microchip</span><span class="ficha-val">${p.microchip || '—'}</span></div>
     </div>
-    ${p.alergias ? `<div class="ficha-dr-box"><div class="ficha-dr-label">⚠️ Alergias</div><div class="ficha-dr-txt">${p.alergias}</div></div>` : ''}
-    ${p.observaciones ? `<div class="ficha-dr-box"><div class="ficha-dr-label">📋 Observaciones</div><div class="ficha-dr-txt">${p.observaciones}</div></div>` : ''}
+    ${p.alergias ? `<div class="ficha-dr-box"><div class="ficha-dr-label">${ICON_ALERT} Alergias</div><div class="ficha-dr-txt">${p.alergias}</div></div>` : ''}
+    ${p.observaciones ? `<div class="ficha-dr-box"><div class="ficha-dr-label">${ICON_CLIP} Observaciones</div><div class="ficha-dr-txt">${p.observaciones}</div></div>` : ''}
   `;
 }
 async function renderFichaHistoria() {
@@ -1385,15 +1470,22 @@ async function guardarAtencion() {
   const cliente_id = document.getElementById('at_cliente_id').value;
   const paciente_id = document.getElementById('at_paciente_id').value;
   if (!cliente_id || !paciente_id) { toast('Selecciona cliente y mascota', 'rojo'); return; }
+  const origen = document.getElementById('at_origen').value;
+  let cita_id = null, vetCita = null;
+  if (origen === 'con_cita') {
+    const c = await api('/api/citas?hoy=1', { headers: authHeaders() });
+    const cita = (c.ok ? c.citas : []).find(x => String(x.paciente_id) === String(paciente_id) && ['pendiente', 'confirmada'].includes(x.estado));
+    if (!cita) { toast('Esa mascota no tiene cita pendiente hoy. Usa "Sin cita" si llegó sin agendar', 'rojo'); return; }
+    cita_id = cita.id; vetCita = cita.veterinario_id;
+  }
   const body = {
-    cliente_id, paciente_id,
-    veterinario_id: document.getElementById('at_veterinario_id').value || null,
-    origen: document.getElementById('at_origen').value,
+    cliente_id, paciente_id, cita_id, origen,
+    veterinario_id: document.getElementById('at_veterinario_id').value || vetCita || null,
     prioridad: document.getElementById('at_prioridad').value,
   };
   const d = await api('/api/atenciones', { method: 'POST', headers: authHeaders(), body: JSON.stringify(body) });
   if (!d.ok) { toast(d.error || 'Error', 'rojo'); return; }
-  toast('Atención registrada', 'verde');
+  toast('Llegada registrada', 'verde');
   cerrarModal('mAtencion');
   cargarAtenciones();
 }
@@ -1442,25 +1534,58 @@ async function guardarPersonal() {
 // ══════════════════════════════════════════════════════════════
 // CAJA
 // ══════════════════════════════════════════════════════════════
-async function cargarCaja() {
-  const desde = document.getElementById('cj_desde').value;
-  const hasta = document.getElementById('cj_hasta').value;
-  const qs = desde && hasta ? `?desde=${desde}&hasta=${hasta}` : '';
-  const d = await api('/api/caja' + qs, { headers: authHeaders() });
+async function cargarTurno() {
+  const d = await api('/api/caja/turno', { headers: authHeaders() });
   if (!d.ok) { toast(d.error || 'Error', 'rojo'); return; }
-  if (!desde) document.getElementById('cj_desde').value = d.desde;
-  if (!hasta) document.getElementById('cj_hasta').value = d.hasta;
-  document.getElementById('cj-total').textContent = fmtMoney(d.total);
-  document.getElementById('cj-cantidad').textContent = d.cantidad;
-  document.getElementById('cj-pendiente').textContent = fmtMoney(d.pendiente?.total || 0);
-  document.getElementById('tbCajaMetodo').innerHTML = d.porMetodo.length
-    ? d.porMetodo.map(m => `<tr><td>${m.metodo}</td><td>${m.cantidad}</td><td>${fmtMoney(m.total)}</td></tr>`).join('')
-    : '<tr class="empty-row"><td colspan="3">Sin movimientos en este rango</td></tr>';
-  document.getElementById('tbCajaDia').innerHTML = (d.porDia || []).length
-    ? d.porDia.map(x => `<tr><td>${fmtFecha(x.dia)}</td><td>${x.cantidad}</td><td>${fmtMoney(x.total)}</td></tr>`).join('')
-    : '<tr class="empty-row"><td colspan="3">Sin datos</td></tr>';
+  const t = d.turno, c = d.calculo, row = (l, v) => `<div class="inicio-list-item"><span style="flex:1;">${l}</span><b>${v}</b></div>`;
+  document.getElementById('cj_turno_btns').innerHTML = t
+    ? '<button class="btn btn-danger btn-sm" onclick="cerrarCaja()">Cerrar caja</button>'
+    : '<button class="btn btn-primary btn-sm" onclick="abrirCaja()">Abrir caja</button>';
+  document.getElementById('cj_turno').innerHTML = (t
+    ? row('Abierta desde', new Date(t.apertura_at).toLocaleString('es-EC')) + row('Saldo inicial', fmtMoney(t.saldo_inicial)) +
+      row('Cobrado en efectivo', fmtMoney(c.cobrado_efectivo)) + row('Egresos en efectivo', '−' + fmtMoney(c.egresos_efectivo)) +
+      row('Efectivo esperado en caja', fmtMoney(c.esperado))
+    : '<p style="color:var(--ink-soft);font-size:13px;">Caja cerrada.</p>') +
+    (d.historial.length ? '<h4 style="margin:14px 0 4px;font-size:13px;">Últimos cierres</h4>' + d.historial.map(h =>
+      row(fmtFecha(h.cierre_at), `esperado ${fmtMoney(h.efectivo_esperado)} · contado ${fmtMoney(h.efectivo_contado)} · <span style="color:${Number(h.diferencia) ? '#c0392b' : '#0b6b3f'}">dif. ${fmtMoney(h.diferencia)}</span>`)).join('') : '');
 }
-
+async function abrirCaja() {
+  const v = prompt('Saldo inicial en efectivo:', '0'); if (v === null) return;
+  const d = await api('/api/caja/abrir', { method: 'POST', headers: authHeaders(), body: JSON.stringify({ saldo_inicial: v }) });
+  if (!d.ok) { toast(d.error || 'Error', 'rojo'); return; }
+  toast('Caja abierta', 'verde'); cargarTurno();
+}
+async function cerrarCaja() {
+  const v = prompt('Efectivo contado en caja:'); if (v === null || v.trim() === '') return;
+  const notas = prompt('Notas (opcional):', '') || '';
+  const d = await api('/api/caja/cerrar', { method: 'POST', headers: authHeaders(), body: JSON.stringify({ efectivo_contado: v, notas }) });
+  if (!d.ok) { toast(d.error || 'Error', 'rojo'); return; }
+  toast(Math.abs(d.diferencia) < 0.01 ? 'Caja cuadrada' : `Diferencia: ${fmtMoney(d.diferencia)}`, Math.abs(d.diferencia) < 0.01 ? 'verde' : 'rojo');
+  cargarTurno();
+}
+async function cargarEgresos() {
+  const d = await api('/api/egresos', { headers: authHeaders() });
+  const l = d.ok ? d.egresos : [];
+  document.getElementById('tbEgresos').innerHTML = l.length ? l.map(e => `<tr style="${e.anulado ? 'opacity:.45;text-decoration:line-through;' : ''}">
+    <td>${fmtFecha(e.created_at)}</td><td>${_esc(e.categoria)}</td><td>${_esc(e.descripcion) || '—'}</td><td>${e.metodo}</td>
+    <td>${fmtMoney(e.monto)}</td><td>${e.anulado ? '' : `<button class="btn btn-danger btn-sm" onclick="anularEgreso(${e.id})">Anular</button>`}</td></tr>`).join('')
+    : '<tr class="empty-row"><td colspan="6">Sin egresos en el rango</td></tr>';
+}
+async function nuevoEgreso() {
+  const categoria = (prompt('Categoría (compras, sueldos, servicios, operativo, otros):', 'operativo') || '').trim().toLowerCase(); if (!categoria) return;
+  const monto = prompt('Monto:'); if (!monto) return;
+  const descripcion = prompt('Descripción:', '') || '';
+  const metodo = (prompt('Método (efectivo, tarjeta, transferencia):', 'efectivo') || 'efectivo').trim().toLowerCase();
+  const d = await api('/api/egresos', { method: 'POST', headers: authHeaders(), body: JSON.stringify({ categoria, monto, descripcion, metodo }) });
+  if (!d.ok) { toast(d.error || 'Error', 'rojo'); return; }
+  toast('Egreso registrado', 'verde'); cargarEgresos(); cargarTurno();
+}
+async function anularEgreso(id) {
+  if (!confirm('¿Anular este egreso?')) return;
+  const d = await api(`/api/egresos/${id}/anular`, { method: 'PUT', headers: authHeaders() });
+  if (!d.ok) { toast(d.error || 'Error', 'rojo'); return; }
+  cargarEgresos(); cargarTurno();
+}
 // ══════════════════════════════════════════════════════════════
 // REPORTES
 // ══════════════════════════════════════════════════════════════
@@ -1534,6 +1659,28 @@ async function descargarRespaldo() {
     toast('Error de red generando el respaldo', 'rojo');
   }
 }
+
+async function cargarCaja() {
+  const desde = document.getElementById('cj_desde').value;
+  const hasta = document.getElementById('cj_hasta').value;
+  const qs = desde && hasta ? `?desde=${desde}&hasta=${hasta}` : '';
+  const d = await api('/api/caja' + qs, { headers: authHeaders() });
+  if (!d.ok) { toast(d.error || 'Error', 'rojo'); return; }
+  if (!desde) document.getElementById('cj_desde').value = d.desde;
+  if (!hasta) document.getElementById('cj_hasta').value = d.hasta;
+  document.getElementById('cj-total').textContent = fmtMoney(d.total);
+  document.getElementById('cj-cantidad').textContent = d.cantidad;
+  document.getElementById('cj-pendiente').textContent = fmtMoney(d.pendiente?.total || 0);
+  document.getElementById('tbCajaMetodo').innerHTML = d.porMetodo.length
+    ? d.porMetodo.map(m => `<tr><td>${m.metodo}</td><td>${m.cantidad}</td><td>${fmtMoney(m.total)}</td></tr>`).join('')
+    : '<tr class="empty-row"><td colspan="3">Sin movimientos en este rango</td></tr>';
+  document.getElementById('tbCajaDia').innerHTML = (d.porDia || []).length
+    ? d.porDia.map(x => `<tr><td>${fmtFecha(x.dia)}</td><td>${x.cantidad}</td><td>${fmtMoney(x.total)}</td></tr>`).join('')
+    : '<tr class="empty-row"><td colspan="3">Sin datos</td></tr>';
+  cargarTurno();
+  cargarEgresos();
+}
+
 
 // ══════════════════════════════════════════════════════════════
 // INIT

@@ -123,7 +123,8 @@ function vcImprimirVenta(v) {
   const u = getUser();
   if (!u || !getToken() || !u.empresa_id) return;
   const RUTA = { stock_bajo: 'inventario', solicitud_producto: 'inventario', paciente_espera: 'atencion',
-                 paciente_llamado: 'atencion', consulta_finalizada: 'ventas', receta_pendiente: 'ventas' };
+                 paciente_llamado: 'atencion', consulta_finalizada: 'ventas', receta_pendiente: 'ventas',
+                 diferencia_caja: 'caja' };
   let ultimo = null, lista = [];
 
   function pintar(sinLeer) {
