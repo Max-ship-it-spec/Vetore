@@ -1,5 +1,5 @@
 const user = requireRole('veterinario');
-document.getElementById('logoBox').innerHTML = logoSVG() + '<span class="vc-logo-text">Vet<span>core</span></span>';
+document.getElementById('logoBox').innerHTML = '<img src="Imagenes/Letra_logo.png" alt="VetWof" style="height:44px;width:auto;display:block;">';
 const _svg = p => `<svg class="ico" viewBox="0 0 24 24">${p}</svg>`;
 const ICON_PAW  = _svg('<circle cx="11" cy="4" r="2"/><circle cx="18" cy="8" r="2"/><circle cx="20" cy="16" r="2"/><path d="M9 10a5 5 0 0 1 5 5v3.5a3.5 3.5 0 0 1-6.84 1.045Q6.52 17.48 4.46 16.84A3.5 3.5 0 0 1 5.5 10Z"/>');
 const ICON_BELL = _svg('<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>');

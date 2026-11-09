@@ -1,5 +1,5 @@
 const user = requireRole('admin');
-document.getElementById('logoBox').innerHTML = logoSVG() + '<span class="vc-logo-text">Vet<span>core</span></span>';
+document.getElementById('logoBox').innerHTML = '<img src="Imagenes/Letra_logo.png" alt="VetWof" style="height:44px;width:auto;display:block;">';
 
 if (user) {
   document.getElementById('userName').textContent = user.nombre || 'Admin';
