@@ -47,7 +47,8 @@ function ir(sec) {
   if (sec === 'personal') cargarPersonal();
   if (sec === 'caja') cargarCaja();
   if (sec === 'reportes') cargarReportes();
-  if (sec === 'config') cargarConfiguracion();
+  if (sec === 'config') cargarConfiguracion() ;
+  
 }
 
 // ══════════════════════════════════════════════════════════════
@@ -1625,6 +1626,7 @@ async function cargarConfiguracion() {
   document.getElementById('cf_plan').value = d.configuracion.plan_nombre || 'Sin plan';
   document.getElementById('cf_pass_actual').value = '';
   document.getElementById('cf_pass_nueva').value = '';
+  prevConfigInit('prev_cfg');
 }
 async function guardarConfiguracion() {
   const nombre_clinica = document.getElementById('cf_nombre').value.trim();

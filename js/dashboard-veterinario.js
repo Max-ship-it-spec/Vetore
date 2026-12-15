@@ -493,6 +493,7 @@ async function cargarHistoriaPaciente() {
           <div class="hx-item-s">Atendió: ${h.atendio || '—'}</div>
         </div>
         <div class="hx-item-b">
+         <button class="hx-b ver" onclick="prevAbrir(${h.paciente_id},{historia_id:${h.id}})">Preventiva</button>
           <button class="hx-b ver" onclick="hxReabrir(${h.id})">${ICON_EYE} Ver / reabrir</button>
           <button class="hx-b pdf" onclick="hxPdf(${h.id})">${ICON_DL} PDF</button>
           <button class="hx-b del" onclick="eliminarConsulta(${h.id})">✕</button>

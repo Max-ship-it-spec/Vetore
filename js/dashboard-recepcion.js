@@ -13,7 +13,7 @@ if (user) {
 // ══════════════════════════════════════════════════════════════
 // NAVEGACIÓN
 // ══════════════════════════════════════════════════════════════
-const titles = { inicio: 'Dashboard', atencion: 'Sala de espera', agenda: 'Agenda', clientes: 'Clientes', pacientes: 'Pacientes', ventas: 'Ventas / Cobros', inventario: 'Inventario' };
+const titles = { inicio: 'Dashboard', atencion: 'Sala de espera', agenda: 'Agenda', clientes: 'Clientes', pacientes: 'Pacientes', ventas: 'Ventas / Cobros', inventario: 'Inventario', preventiva: 'Medicina preventiva' };
 document.querySelectorAll('.nav-item').forEach(btn => btn.addEventListener('click', () => ir(btn.dataset.sec)));
 
 function ir(sec) {
@@ -31,6 +31,7 @@ function ir(sec) {
   if (sec === 'pacientes') cargarPacientes();
   if (sec === 'ventas') cargarVentas();
   if (sec === 'inventario') cargarInventario();
+  if (sec === 'preventiva') prevPendientesInit('prev_pend');
 }
 
 // ══════════════════════════════════════════════════════════════
