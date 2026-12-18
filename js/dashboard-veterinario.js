@@ -483,23 +483,26 @@ async function cargarHistoriaPaciente() {
       <div><strong>${paciente?.nombre || ''}</strong> <span style="color:var(--ink-soft);font-size:13px;">— ${paciente?.especie || ''} ${paciente?.raza ? '· ' + paciente.raza : ''}</span></div>
       <button class="btn btn-primary btn-sm" onclick="abrirNuevaConsulta()">+ Nueva consulta</button>
     </div>
-    ${_historias.length ? _historias.map(h => {
-      let dj = {}; try { dj = JSON.parse(h.datos_json || '{}'); } catch (e) {}
-      const fh = dj.hx_fecha ? dj.hx_fecha.replace('T', ' ') : String(h.fecha).slice(0, 10);
-      return `<div class="hx-item">
-        <div>
-          <div class="hx-item-t">#${h.id} · ${fh}<span class="hx-ok">Finalizada</span></div>
-          <div class="hx-item-s">${h.motivo || '—'}</div>
-          <div class="hx-item-s">Atendió: ${h.atendio || '—'}</div>
-        </div>
-        <div class="hx-item-b">
-         <button class="hx-b ver" onclick="prevAbrir(${h.paciente_id},{historia_id:${h.id}})">Preventiva</button>
-          <button class="hx-b ver" onclick="hxReabrir(${h.id})">${ICON_EYE} Ver / reabrir</button>
-          <button class="hx-b pdf" onclick="hxPdf(${h.id})">${ICON_DL} PDF</button>
-          <button class="hx-b del" onclick="eliminarConsulta(${h.id})">✕</button>
-        </div>
-      </div>`;
-    }).join('') : '<p style="color:var(--ink-soft);font-size:13.5px;">Sin consultas registradas aún.</p>'}`;
+${_historias.length ? _historias.map(h => {
+  let dj = {}; try { dj = JSON.parse(h.datos_json || '{}'); } catch (e) {}
+  const fh = dj.hx_fecha ? dj.hx_fecha.replace('T', ' ') : String(h.fecha).slice(0, 10);
+  const anul = h.estado === 'anulada';
+  return `<div class="hx-item" style="${anul ? 'opacity:.55;' : ''}">
+    <div>
+      <div class="hx-item-t" style="${anul ? 'text-decoration:line-through;' : ''}">#${h.id} · ${fh}${anul ? '<span class="hx-ok" style="background:#fde8e6;color:#c0392b;">Anulada</span>' : '<span class="hx-ok">Finalizada</span>'}</div>
+      <div class="hx-item-s">${h.motivo || '—'}</div>
+      <div class="hx-item-s">Atendió: ${h.atendio || '—'}${anul ? ' · Motivo de anulación: ' + (h.motivo_anulacion || '') : ''}</div>
+    </div>
+    <div class="hx-item-b">
+      <button class="hx-b ver" onclick="prevAbrir(${h.paciente_id},{historia_id:${h.id}})">Preventiva</button>
+      <button class="hx-b ver" onclick="labNuevaOrden(${h.paciente_id},${h.id})">Laboratorio</button>
+      <button class="hx-b ver" onclick="consAbrirPaciente(${h.paciente_id},{historia_id:${h.id}})">Consentimiento</button>
+      ${anul ? '' : `<button class="hx-b ver" onclick="hxReabrir(${h.id})">${ICON_EYE} Ver / reabrir</button>
+      <button class="hx-b pdf" onclick="hxPdf(${h.id})">${ICON_DL} PDF</button>
+      <button class="hx-b del" onclick="anularConsulta(${h.id})">Anular</button>`}
+    </div>
+  </div>`;
+}).join('') : '<p style="color:var(--ink-soft);font-size:13.5px;">Sin consultas registradas aún.</p>'}`;
 }
 
 function hxReabrir(id) {
@@ -1212,11 +1215,12 @@ async function irAHistoriaNueva(pid, motivo) {
   abrirNuevaConsulta(motivo);
 }
 
-async function eliminarConsulta(id) {
-  if (!confirm('¿Eliminar esta consulta del historial?')) return;
-  const d = await api(`/api/historias/${id}`, { method: 'DELETE', headers: authHeaders() });
+async function anularConsulta(id) {
+  const motivo = (prompt('Motivo de la anulación (obligatorio):') || '').trim();
+  if (motivo.length < 3) { toast('El motivo es obligatorio', 'rojo'); return; }
+  const d = await api(`/api/historias/${id}/anular`, { method: 'PUT', headers: authHeaders(), body: JSON.stringify({ motivo }) });
   if (!d.ok) { toast(d.error || 'Error', 'rojo'); return; }
-  toast('Consulta eliminada', 'verde');
+  toast('Consulta anulada', 'verde');
   cargarHistoriaPaciente();
 }
 // ══════════════════════════════════════════════════════════════

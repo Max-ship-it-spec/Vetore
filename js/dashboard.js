@@ -475,7 +475,7 @@ async function cargarHistoriaPaciente() {
         <div style="border:1px solid var(--border);border-radius:10px;padding:14px 16px;margin-bottom:10px;">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
             <strong style="font-size:13.5px;">${fmtFecha(h.fecha)}${h.motivo ? ' — ' + h.motivo : ''}</strong>
-            <button class="btn btn-danger btn-sm" onclick="eliminarConsulta(${h.id})">Eliminar</button>
+            ${h.estado === 'anulada' ? `<span class="badge b-danger">Anulada</span>` : `<button class="btn btn-danger btn-sm" onclick="eliminarConsulta(${h.id})">Anular</button>`}
           </div>
           <div style="font-size:13px;color:var(--ink-soft);line-height:1.7;">
             ${h.peso ? `<div><strong>Peso:</strong> ${h.peso} kg</div>` : ''}
@@ -523,10 +523,11 @@ async function guardarConsulta() {
   cargarHistoriaPaciente();
 }
 async function eliminarConsulta(id) {
-  if (!confirm('¿Eliminar esta consulta del historial?')) return;
-  const d = await api(`/api/historias/${id}`, { method: 'DELETE', headers: authHeaders() });
+  const motivo = (prompt('Motivo de la anulación (obligatorio):') || '').trim();
+  if (motivo.length < 3) { toast('El motivo es obligatorio', 'rojo'); return; }
+  const d = await api(`/api/historias/${id}/anular`, { method: 'PUT', headers: authHeaders(), body: JSON.stringify({ motivo }) });
   if (!d.ok) { toast(d.error || 'Error', 'rojo'); return; }
-  toast('Consulta eliminada', 'verde');
+  toast('Consulta anulada', 'verde');
   cargarHistoriaPaciente();
 }
 

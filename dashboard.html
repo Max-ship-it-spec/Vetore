@@ -562,6 +562,11 @@
             <button class="btn btn-ghost" onclick="descargarRespaldo()">Descargar respaldo</button>
           </div>
         </div>
+
+        <div class="card">
+  <div class="card-header"><h3>Medicina preventiva</h3></div>
+  <div id="prev_cfg"></div>
+</div>
       </section>
 
     </div>
@@ -765,6 +770,7 @@
     <div style="display:flex;gap:10px;margin-top:18px;">
       <button class="btn btn-primary" style="flex:1;justify-content:center;" onclick="fpNuevaConsulta()">+ Nueva consulta</button>
       <button class="btn btn-ghost" style="flex:1;justify-content:center;" onclick="fpNuevaVenta()">+ Venta</button>
+      <button class="btn btn-ghost" style="flex:1;justify-content:center;" onclick="prevAbrir(_fpPacienteActivo.id)">Medicina preventiva</button>
     </div>
   </div>
 </div>
@@ -823,5 +829,7 @@
 <script src="js/common.js"></script>
 <script src="js/dashboard.js"></script>
 <script src="js/preventiva.js"></script>
+<script src="js/laboratorio.js"></script>
+<script src="js/consentimientos.js"></script>
 </body>
 </html>
