@@ -59,7 +59,7 @@ module.exports = function ({ app, pool, verificarToken, requireRoles, audit, not
     return r[0] || null;
   }
 
-   const SEL_PG = `SELECT pg.id, pg.paciente_id, pg.tipo, pg.descripcion, pg.etapa, pg.protocolo_id, pg.intervalo_dias,
+  const SEL_PG = `SELECT pg.id, pg.paciente_id, pg.tipo, pg.descripcion, pg.etapa, pg.protocolo_id, pg.intervalo_dias,
       (SELECT ap.lote FROM prev_aplicaciones ap WHERE ap.id=pg.origen_aplicacion_id) AS lote,
       DATE_FORMAT(pg.fecha_sugerida,'%Y-%m-%d') AS fecha_sugerida,
       DATE_FORMAT(pg.fecha_confirmada,'%Y-%m-%d') AS fecha_confirmada,
@@ -175,7 +175,7 @@ module.exports = function ({ app, pool, verificarToken, requireRoles, audit, not
       : aplicaciones;
     res.json({
       ok: true, hoy, dias_alerta: dias, paciente: pac, aplicaciones: lista, reprogramaciones: hist,
-            programaciones: pgs.map(p => ({ ...p, lote: req.user.rol === 'recepcion' ? undefined : p.lote, estado_calc: estadoCalc(p, hoy, maxA) })),
+      programaciones: pgs.map(p => ({ ...p, lote: req.user.rol === 'recepcion' ? undefined : p.lote, estado_calc: estadoCalc(p, hoy, maxA) })),
     });
   }));
 
@@ -362,7 +362,7 @@ module.exports = function ({ app, pool, verificarToken, requireRoles, audit, not
        ORDER BY pg.fecha_confirmada ASC LIMIT 800`, p);
     const want = req.query.estado || 'activas';
     const set = want === 'activas' ? ['vencida', 'pendiente_hoy', 'proxima'] : want === 'todas' ? null : want.split(',');
-        const out = rows.map(r => ({ ...r, lote: req.user.rol === 'recepcion' ? undefined : r.lote, estado_calc: estadoCalc(r, hoy, maxA) })).filter(r => !set || set.includes(r.estado_calc));
+    const out = rows.map(r => ({ ...r, lote: req.user.rol === 'recepcion' ? undefined : r.lote, estado_calc: estadoCalc(r, hoy, maxA) })).filter(r => !set || set.includes(r.estado_calc));
     res.json({ ok: true, hoy, pendientes: out.slice(0, 500) });
   }));
 
