@@ -249,8 +249,8 @@
           <option value="pendiente_hoy">Pendientes hoy</option><option value="proxima">Próximas</option><option value="futura">Más adelante</option><option value="todas">Todas</option></select>
         <select id="pp_tipo" onchange="prevPendRecargar()"><option value="">Vacunas y desparasitaciones</option><option value="vacuna">Vacunación</option><option value="desparasitacion">Desparasitación</option></select>
         <button class="btn btn-ghost btn-sm" onclick="prevPendRecargar()">⟳</button></div>
-        <div class="table-wrap"><table><thead><tr><th>Fecha</th><th>Estado</th><th>Paciente</th><th>Propietario</th><th>Dosis</th><th>Contacto</th><th></th></tr></thead>
-        <tbody id="pp_tb"><tr class="empty-row"><td colspan="7">Cargando...</td></tr></tbody></table></div>`;
+               <div class="table-wrap"><table><thead><tr><th>Fecha</th>${escribe() ? '<th>Lote</th>' : ''}<th>Estado</th><th>Paciente</th><th>Propietario</th><th>Dosis</th><th>Contacto</th><th></th></tr></thead>
+        <tbody id="pp_tb"><tr class="empty-row"><td colspan="8">Cargando...</td></tr></tbody></table></div>`;
     }
     prevPendRecargar();
   };
@@ -262,7 +262,7 @@
       const d = await api('/api/prev/pendientes?' + qs, { headers: authHeaders() });
       _pendList = d.ok ? d.pendientes : [];
       $('pp_tb').innerHTML = _pendList.length ? _pendList.map((x, i) => `<tr>
-        <td>${fmtFecha(x.fecha_confirmada)}</td><td>${badge(x.estado_calc)}</td>
+        <td>${fmtFecha(x.fecha_confirmada)}</td>${escribe() ? `<td>${esc(x.lote) || '—'}</td>` : ''}<td>${badge(x.estado_calc)}</td>
         <td><a href="#" onclick="prevAbrir(${x.paciente_id},{tipo:'${x.tipo}'});return false;" style="font-weight:700;text-decoration:none;">${esc(x.paciente_nombre)}</a></td>
         <td>${esc(x.cliente_nombre)}<br><small>${esc(x.cliente_telefono || '')}</small></td>
         <td>${nombreTipo(x.tipo)}<br><small>${esc(x.descripcion)}</small></td>
@@ -271,7 +271,7 @@
           <button class="btn btn-ghost btn-sm" onclick="prevWhatsapp(${i})" style="color:#25D366;font-weight:700;">WhatsApp</button>
           <button class="btn btn-ghost btn-sm" onclick="prevContacto(${x.id}, prevPendRecargar)">Contacto</button>
           ${typeof abrirCrearCita === 'function' ? `<button class="btn btn-primary btn-sm" onclick="ir('agenda');abrirCrearCita('${x.fecha_confirmada}')">Agendar cita</button>` : ''}
-        </div></td></tr>`).join('') : '<tr class="empty-row"><td colspan="7">No hay dosis con estos filtros</td></tr>';
+        </div></td></tr>`).join('') : '<tr class="empty-row"><td colspan="8">No hay dosis con estos filtros</td></tr>';
     }, 250);
   };
   window.prevWhatsapp = function (i) {

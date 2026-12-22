@@ -24,7 +24,7 @@ if (user) {
 const titles = {
   inicio: 'Inicio', clientes: 'Clientes', pacientes: 'Pacientes', agenda: 'Agenda',
   historia: 'Historia clínica', ventas: 'Ventas', inventario: 'Inventario',
-  atencion: 'Atención', personal: 'Personal', caja: 'Finanzas / Caja', reportes: 'Reportes', config: 'Configuración'
+  atencion: 'Atención', personal: 'Personal', caja: 'Finanzas / Caja', reportes: 'Reportes', config: 'Configuración',preventiva: 'Medicina preventiva'
 };
 document.querySelectorAll('.nav-item').forEach(btn => btn.addEventListener('click', () => ir(btn.dataset.sec)));
 
@@ -48,6 +48,7 @@ function ir(sec) {
   if (sec === 'caja') cargarCaja();
   if (sec === 'reportes') cargarReportes();
   if (sec === 'config') cargarConfiguracion() ;
+  if (sec === 'preventiva') prevPendientesInit('prev_pend');
   
 }
 
@@ -1274,7 +1275,7 @@ async function cargarResumen() {
   _resTimer = setTimeout(() => { if (document.getElementById('sec-inicio').classList.contains('active')) cargarResumen(); }, 30000);
 }
 const RUTA_NOTIF = { stock_bajo: 'inventario', solicitud_producto: 'inventario', paciente_espera: 'atencion',
-  paciente_llamado: 'atencion', consulta_finalizada: 'ventas', receta_pendiente: 'ventas', diferencia_caja: 'caja' };
+  paciente_llamado: 'atencion', consulta_finalizada: 'ventas', receta_pendiente: 'ventas', diferencia_caja: 'caja', prev_recordatorio: 'preventiva' };
 // ══════════════════════════════════════════════════════════════
 // BÚSQUEDA GLOBAL
 // ══════════════════════════════════════════════════════════════
@@ -1683,7 +1684,48 @@ async function cargarCaja() {
   cargarTurno();
   cargarEgresos();
 }
+// ══════════════════════════════════════════════════════════════
+// INVENTARIO DE VACUNAS
+// ══════════════════════════════════════════════════════════════
+async function vacAbrir() {
+  ['vac_nombre', 'vac_lote', 'vac_fabricante', 'vac_caducidad'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('vac_tipo').value = 'vacuna';
+  document.getElementById('vac_cantidad').value = 1;
+  abrirModal('mVacunas');
+  await vacCargar();
+}
 
+async function vacCargar() {
+  const tb = document.getElementById('vac_tb');
+  const d = await api('/api/prev/vacunas', { headers: authHeaders() });
+  if (!d.ok) { tb.innerHTML = `<tr class="empty-row"><td colspan="5">${_esc(d.error || 'Error')}</td></tr>`; return; }
+  const hoy = ymd(new Date());
+  tb.innerHTML = d.vacunas.length
+    ? d.vacunas.map(v => `<tr>
+        <td><strong>${_esc(v.nombre)}</strong></td>
+        <td>${_esc(v.lote)}</td>
+        <td>${_esc(v.fabricante) || '—'}</td>
+        <td>${fmtFecha(v.caducidad)} ${v.caducidad && v.caducidad < hoy ? '<span class="badge b-danger">Vencida</span>' : ''}</td>
+        <td>${v.cantidad}</td>
+      </tr>`).join('')
+    : '<tr class="empty-row"><td colspan="5">Sin vacunas registradas</td></tr>';
+}
+
+let _guardandoVac = false;
+async function vacGuardar() {
+  if (_guardandoVac) return;
+  const v = id => document.getElementById('vac_' + id).value.trim();
+  const body = { tipo: v('tipo'), nombre: v('nombre'), lote: v('lote'), fabricante: v('fabricante'), caducidad: v('caducidad'), cantidad: v('cantidad') };
+  if (!body.nombre || !body.lote) { toast('Nombre y lote son obligatorios', 'rojo'); return; }
+  _guardandoVac = true;
+  try {
+    const d = await api('/api/prev/vacunas', { method: 'POST', headers: authHeaders(), body: JSON.stringify(body) });
+    if (!d.ok) { toast(d.error || 'Error', 'rojo'); return; }
+    toast('Vacuna guardada', 'verde');
+    ['nombre', 'lote', 'fabricante', 'caducidad'].forEach(id => document.getElementById('vac_' + id).value = '');
+    await vacCargar();
+  } finally { _guardandoVac = false; }
+}
 
 // ══════════════════════════════════════════════════════════════
 // INIT
